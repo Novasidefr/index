@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutique Belle & Soin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fff8f5;color:#2c2c2c;min-height:100vh}
+#game{max-width:900px;margin:0 auto;padding:1rem}
+#screens>div{display:none}
+#screens>div.active{display:block}
+
+#start-screen{text-align:center;padding:4rem 1rem}
+#start-screen h1{font-size:2.5rem;font-weight:400;margin-bottom:.5rem;color:#c4687a}
+#start-screen .sub{color:#888;margin-bottom:2rem;font-size:15px;font-style:italic}
+.how{background:#fff;border:1px solid #f0e0e4;border-radius:12px;padding:1.2rem;max-width:380px;margin:0 auto 2rem;text-align:left;font-size:13px;color:#666;line-height:1.8}
+.how b{color:#c4687a;display:block;margin-bottom:.4rem;font-size:14px}
+.btn{padding:.7rem 2rem;border:1px solid #c4687a;background:#c4687a;color:#fff;border-radius:8px;cursor:pointer;font-size:14px;font-family:Georgia,serif;transition:all .2s}
+.btn:hover{background:#a8526a}
+.btn-outline{background:transparent;color:#c4687a}
+.btn-outline:hover{background:#fef0f2}
+
+#hud{display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
+.hud-card{background:#fff;border:1px solid #f0e0e4;border-radius:10px;padding:.5rem 1rem;font-size:12px;color:#999;text-align:center}
+.hud-card span{font-size:20px;font-weight:600;color:#c4687a;display:block}
+
+#main-layout{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:600px){#main-layout{grid-template-columns:1fr}}
+
+.section-title{font-size:11px;font-weight:600;color:#bbb;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.6rem}
+
+#store-map{background:#fff;border:1px solid #f0e0e4;border-radius:12px;padding:.8rem;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cell{background:#fff8f5;border:1px solid #f0e0e4;border-radius:8px;padding:.4rem .2rem;text-align:center;font-size:10px}
+.cell .cid{font-weight:700;font-size:13px;color:#c4687a}
+.cell .cname{color:#999;font-size:10px;margin-top:2px;line-height:1.2}
+.cell.hl{border-color:#4ecca3;background:#e8faf5}
+.cell.hl .cid{color:#0a7a5a}
+
+#clients-list{display:flex;flex-direction:column;gap:.6rem}
+.client-card{background:#fff;border:1px solid #f0e0e4;border-radius:12px;padding:.8rem 1rem}
+.client-card.paying{border-color:#4ecca3}
+.cname{font-weight:600;font-size:14px;color:#2c2c2c}
+.cask{font-size:13px;color:#888;margin:.2rem 0}
+.cstatus{font-size:12px;margin-bottom:.4rem}
+.st-ask{color:#c4687a}
+.st-shop{color:#6fa8dc}
+.st-pay{color:#2a9d6e}
+.aisle-grid{display:flex;flex-wrap:wrap;gap:4px;margin-top:.4rem}
+.aisle-btn{padding:.25rem .5rem;font-size:11px;border:1px solid #ddd;background:#fff;border-radius:6px;cursor:pointer;color:#444;font-family:Georgia,serif}
+.aisle-btn:hover{border-color:#c4687a;color:#c4687a}
+.cash-btn{padding:.4rem 1rem;font-size:12px;background:#e8faf5;border:1px solid #4ecca3;color:#0a7a5a;border-radius:8px;cursor:pointer;font-family:Georgia,serif;margin-top:.4rem}
+.cash-btn:hover{background:#c5f1e5}
+.empty-msg{color:#bbb;font-size:13px;font-style:italic;padding:.5rem 0}
+
+#feedback{min-height:36px;text-align:center;font-size:14px;font-weight:600;margin-bottom:.8rem;padding:.5rem;border-radius:8px;transition:opacity .3s}
+#feedback.ok{background:#e8faf5;color:#0a7a5a}
+#feedback.fail{background:#fef0f2;color:#a8526a}
+#feedback.hidden{opacity:0}
+
+#level-up{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border:2px solid #c4687a;border-radius:16px;padding:2.5rem 3rem;text-align:center;z-index:100}
+#level-up h2{font-size:1.8rem;font-weight:400;color:#c4687a;margin-bottom:.5rem}
+#level-up p{color:#888;margin-bottom:1.5rem;font-style:italic}
+
+#gameover-screen{text-align:center;padding:4rem 1rem}
+#gameover-screen h2{font-size:2rem;font-weight:400;color:#c4687a;margin-bottom:.5rem}
+#go-msg{color:#888;font-style:italic;margin-bottom:1.5rem}
+#go-stats{font-size:16px;margin-bottom:2rem;color:#555;line-height:2}
+#go-stats b{color:#c4687a}
+</style>
+</head>
+<body>
+<div id="game">
+<div id="screens">
+
+<div id="start-screen" class="active">
+  <h1>Boutique Belle &amp; Soin</h1>
+  <p class="sub">Tu es vendeuse — guide tes clientes et encaisse-les !</p>
+  <div class="how">
+    <b>Comment jouer</b>
+    1. Une cliente arrive et demande un produit<br>
+    2. Regarde le plan et clique sur le bon rayon<br>
+    3. Elle part chercher — quand elle revient, encaisse-la<br>
+    4. 3 erreurs et c'est game over !
+  </div>
+  <button class="btn" onclick="startGame()">Commencer</button>
+</div>
+
+<div id="play-screen">
+  <div id="hud">
+    <div class="hud-card">Niveau<span id="hud-level">1</span></div>
+    <div class="hud-card">Score<span id="hud-score">0</span></div>
+    <div class="hud-card">Servies<span id="hud-served">0</span></div>
+    <div class="hud-card">Erreurs<span id="hud-errors">0/3</span></div>
+  </div>
+  <div id="feedback" class="hidden"> </div>
+  <div id="main-layout">
+    <div>
+      <div class="section-title">Plan du magasin</div>
+      <div id="store-map"></div>
+    </div>
+    <div>
+      <div class="section-title">File d'attente</div>
+      <div id="clients-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="gameover-screen">
+  <h2>Fin de service !</h2>
+  <p id="go-msg"></p>
+  <div id="go-stats"></div>
+  <button class="btn" onclick="startGame()">Rejouer</button>
+</div>
+
+</div>
+</div>
+
+<div id="level-up">
+  <h2 id="lu-title">Niveau 2 !</h2>
+  <p id="lu-desc">Les clientes arrivent plus vite...</p>
+  <button class="btn" onclick="closeLevelUp()">Continuer</button>
+</div>
+
+<script>
+const STORE=[
+  {id:'A1',name:'Crèmes visage',emoji:'🧴',products:['crème hydratante','crème anti-âge','crème solaire']},
+  {id:'A2',name:'Soins corps',emoji:'🫧',products:['lait corps','gommage corps','huile corps']},
+  {id:'B1',name:'Shampooings',emoji:'💆',products:['shampooing doux','shampooing volume','shampooing sec']},
+  {id:'B2',name:'Soins cheveux',emoji:'✨',products:['masque cheveux','après-shampooing','sérum cheveux']},
+  {id:'C1',name:'Maquillage',emoji:'💄',products:['rouge à lèvres','fond de teint','mascara']},
+  {id:'C2',name:'Parfums',emoji:'🌸',products:['eau de toilette','eau de parfum','brume corps']},
+  {id:'D1',name:'Bain & Détente',emoji:'🛁',products:['gel douche','sel de bain','bombe de bain']},
+  {id:'D2',name:'Accessoires',emoji:'🪮',products:['brosse démêlante','éponge visage','coton démaquillant']},
+];
+const NAMES=['Sophie','Emma','Léa','Chloé','Marie','Julie','Camille','Inès','Lucie','Clara','Jade','Alice'];
+const LEVELS=[
+  {level:1,interval:20000,maxClients:2,servesNeeded:4,title:'Niveau 2 !',desc:'Les clientes arrivent toutes les 15 secondes.'},
+  {level:2,interval:15000,maxClients:3,servesNeeded:8,title:'Niveau 3 !',desc:'10 secondes entre chaque cliente !'},
+  {level:3,interval:10000,maxClients:4,servesNeeded:13,title:'Niveau 4 — Rush !',desc:"C'est l'heure de pointe, tiens bon !"},
+  {level:4,interval:6000,maxClients:5,servesNeeded:999,title:'',desc:''},
+];
+let state={};
+
+function startGame(){
+  state={level:0,score:0,served:0,errors:0,clients:[],clientId:0,paused:false,spawnTimer:null};
+  showScreen('play-screen');
+  buildMap();
+  startLevel(0);
+}
+
+function buildMap(){
+  const map=document.getElementById('store-map');
+  map.innerHTML='';
+  STORE.forEach(cell=>{
+    const d=document.createElement('div');
+    d.className='cell';d.id='cell-'+cell.id;
+    d.innerHTML=`<div class="cid">${cell.id}</div><div>${cell.emoji}</div><div class="cname">${cell.name}</div>`;
+    map.appendChild(d);
+  });
+}
+
+function startLevel(idx){
+  state.level=idx;
+  document.getElementById('hud-level').textContent=LEVELS[idx].level;
+  clearInterval(state.spawnTimer);
+  spawnClient();
+  state.spawnTimer=setInterval(()=>{if(!state.paused)spawnClient();},LEVELS[idx].interval);
+}
+
+function spawnClient(){
+  const lv=LEVELS[state.level];
+  if(state.clients.filter(c=>c.state!='done').length>=lv.maxClients)return;
+  const cell=STORE[Math.floor(Math.random()*STORE.length)];
+  const product=cell.products[Math.floor(Math.random()*cell.products.length)];
+  const name=NAMES[Math.floor(Math.random()*NAMES.length)];
+  const timeout=28000-state.level*4000;
+  const client={id:++state.clientId,name,product,cell,state:'asking',arrival:Date.now()};
+  state.clients.push(client);
+  client.timer=setTimeout(()=>clientLeft(client.id),timeout);
+  renderClients();
+}
+
+function clientLeft(id){
+  const c=state.clients.find(x=>x.id===id);
+  if(!c||c.state==='done')return;
+  c.state='done';state.errors++;
+  updateHUD();showFeedback(`${c.name} est partie sans être servie !`,'fail');
+  renderClients();
+  if(state.errors>=3)gameOver('trop_erreurs');
+}
+
+function guideClient(clientId,cellId){
+  const c=state.clients.find(x=>x.id===clientId);
+  if(!c||c.state!=='asking')return;
+  clearTimeout(c.timer);
+  if(cellId===c.cell.id){
+    c.state='shopping';
+    showFeedback(`Bien joué ! ${c.name} part en rayon ${cellId}.`,'ok');
+    highlightCell(cellId);
+    c.shoppingTimer=setTimeout(()=>{c.state='paying';renderClients();showFeedback(`${c.name} est de retour — encaisse-la !`,'ok');},5000+Math.random()*3000);
+  } else {
+    c.state='done';state.errors++;updateHUD();
+    showFeedback(`Mauvais rayon ! ${c.name} cherchait son produit en ${c.cell.id}.`,'fail');
+    if(state.errors>=3)return gameOver('trop_erreurs');
+  }
+  renderClients();checkLevelUp();
+}
+
+function cashierClient(clientId){
+  const c=state.clients.find(x=>x.id===clientId);
+  if(!c||c.state!=='paying')return;
+  clearTimeout(c.shoppingTimer);c.state='done';
+  const pts=Math.max(10,Math.round((1-(Date.now()-c.arrival)/60000)*25*(state.level+1)));
+  state.score+=pts;state.served++;
+  updateHUD();showFeedback(`+${pts} pts — Merci ${c.name} !`,'ok');
+  renderClients();checkLevelUp();
+}
+
+function checkLevelUp(){
+  const lv=LEVELS[state.level];
+  if(state.level>=LEVELS.length-1)return;
+  if(state.served>=lv.servesNeeded){
+    state.paused=true;clearInterval(state.spawnTimer);
+    state.clients.forEach(c=>{clearTimeout(c.timer);clearTimeout(c.shoppingTimer);});
+    state.clients=[];renderClients();
+    const next=LEVELS[state.level+1];
+    document.getElementById('lu-title').textContent=lv.title;
+    document.getElementById('lu-desc').textContent=lv.desc;
+    document.getElementById('level-up').style.display='block';
+    state.nextLevel=state.level+1;
+  }
+}
+
+function closeLevelUp(){
+  document.getElementById('level-up').style.display='none';
+  state.paused=false;startLevel(state.nextLevel);
+}
+
+function gameOver(reason){
+  clearInterval(state.spawnTimer);
+  state.clients.forEach(c=>{clearTimeout(c.timer);clearTimeout(c.shoppingTimer);});
+  document.getElementById('go-msg').textContent=reason==='trop_erreurs'?'3 clientes sont reparties sans être servies...':'Fin de service !';
+  document.getElementById('go-stats').innerHTML=`Score final : <b>${state.score}</b> pts<br>Clientes servies : <b>${state.served}</b><br>Niveau atteint : <b>${LEVELS[state.level].level}</b>`;
+  showScreen('gameover-screen');
+}
+
+function renderClients(){
+  const list=document.getElementById('clients-list');
+  const active=state.clients.filter(c=>c.state!=='done');
+  if(!active.length){list.innerHTML='<div class="empty-msg">Aucune cliente pour l\'instant...</div>';return;}
+  list.innerHTML=active.map(c=>{
+    let statusHtml='',actionsHtml='';
+    if(c.state==='asking'){
+      statusHtml=`<div class="cstatus st-ask">Attend une direction</div>`;
+      actionsHtml=`<div class="aisle-grid">${STORE.map(s=>`<button class="aisle-btn" onclick="guideClient(${c.id},'${s.id}')">${s.id}</button>`).join('')}</div>`;
+    } else if(c.state==='shopping'){
+      statusHtml=`<div class="cstatus st-shop">En train de chercher...</div>`;
+    } else if(c.state==='paying'){
+      statusHtml=`<div class="cstatus st-pay">Prête à payer !</div>`;
+      actionsHtml=`<button class="cash-btn" onclick="cashierClient(${c.id})">💳 Encaisser</button>`;
+    }
+    return `<div class="client-card ${c.state==='paying'?'paying':''}">
+      <div class="cname">${c.name}</div>
+      <div class="cask">Cherche : <b>${c.product}</b></div>
+      ${statusHtml}${actionsHtml}
+    </div>`;
+  }).join('');
+}
+
+function highlightCell(id){
+  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('hl'));
+  const el=document.getElementById('cell-'+id);
+  if(el){el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),3000);}
+}
+
+function showFeedback(msg,type){
+  const el=document.getElementById('feedback');
+  el.textContent=msg;el.className=type;
+  clearTimeout(el._t);el._t=setTimeout(()=>el.className='hidden',3500);
+}
+
+function updateHUD(){
+  document.getElementById('hud-score').textContent=state.score;
+  document.getElementById('hud-served').textContent=state.served;
+  document.getElementById('hud-errors').textContent=state.errors+'/3';
+}
+
+function showScreen(id){
+  document.querySelectorAll('#screens>div').forEach(d=>d.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
